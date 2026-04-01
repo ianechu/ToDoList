@@ -11,16 +11,24 @@ function saveTasks(tasks: Task[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
 }
 
-export function getTasks(): Task[] {
-  return loadTasks()
+function simulateDelay<T>(data: T, delay = 500): Promise<T> {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(data), delay)
+  })
 }
 
-export function getTaskById(id: string): Task | undefined {
-  return getTasks().find((task) => task.id === id)
+export async function getTasks(): Promise<Task[]> {
+  return simulateDelay(loadTasks())
 }
 
-export function createTask(title: string, description: string): void {
-  const tasks = getTasks()
+export async function getTaskById(id: string): Promise<Task | undefined> {
+  const tasks = loadTasks()
+  const task = tasks.find((task) => task.id === id)
+  return simulateDelay(task)
+}
+
+export async function createTask(title: string, description: string): Promise<void> {
+  const tasks = loadTasks()
 
   const newTask: Task = {
     id: Date.now().toString(),
@@ -31,22 +39,28 @@ export function createTask(title: string, description: string): void {
 
   tasks.push(newTask)
   saveTasks(tasks)
+
+  return simulateDelay(undefined)
 }
 
-export function updateTask(updatedTask: Task): void {
-  const tasks = getTasks()
+export async function updateTask(updatedTask: Task): Promise<void> {
+  const tasks = loadTasks()
 
   const updatedTasks = tasks.map((task) =>
     task.id === updatedTask.id ? updatedTask : task
   )
 
   saveTasks(updatedTasks)
+
+  return simulateDelay(undefined)
 }
 
-export function deleteTask(id: string): void {
-  const tasks = getTasks()
+export async function deleteTask(id: string): Promise<void> {
+  const tasks = loadTasks()
 
   const filteredTasks = tasks.filter((task) => task.id !== id)
 
   saveTasks(filteredTasks)
+
+  return simulateDelay(undefined)
 }
